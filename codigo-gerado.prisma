@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String?
+  email     String?    @unique
+  image     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  properties Property[]
+  bookings   Booking[]
+}
+
+model Property {
+  id               String        @id @default(cuid())
+  title            String
+  slug             String?       @unique
+  description      String?
+  price            Float
+  bedrooms         Int           @default(1)
+  bathrooms        Int           @default(1)
+  maxGuests        Int           @default(2)
+  location         String?
+  neighborhood     String?
+  images           String[]
+  amenities        String[]
+  rules            String[]
+  airbnbCalendarUrl String?
+  lastSyncedAt     DateTime?
+  published        Boolean       @default(false)
+  userId           String
+  user             User          @relation(fields: [userId], references: [id])
+  bookings         Booking[]
+  blockedDates     BlockedDate[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  guestName  String
+  guestEmail String
+  checkIn    DateTime
+  checkOut   DateTime
+  guests     Int      @default(1)
+  total      Float
+  status     String   @default("PENDING")
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model BlockedDate {
+  id         String   @id @default(cuid())
+  date       DateTime
+  source     String   @default("MANUAL")
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  @@unique([propertyId, date])
+}
